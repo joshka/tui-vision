@@ -82,12 +82,11 @@ impl MenuBar {
 
     /// Helper to check if we're currently in an open submenu.
     fn is_in_open_submenu(&self) -> bool {
-        if let Some(menu) = self.opened_menu() {
-            if let Some(focused_index) = menu.focused_item {
-                if let Some(MenuItem::SubMenu(submenu)) = menu.items.get(focused_index) {
-                    return submenu.is_open;
-                }
-            }
+        if let Some(menu) = self.opened_menu()
+            && let Some(focused_index) = menu.focused_item
+            && let Some(MenuItem::SubMenu(submenu)) = menu.items.get(focused_index)
+        {
+            return submenu.is_open;
         }
         false
     }
@@ -124,23 +123,23 @@ impl MenuBar {
                 }
             }
             SubmenuNavDirection::Up => {
-                if let Some(current) = submenu.focused_item {
-                    if current > 0 {
-                        let prev = submenu
-                            .items
-                            .iter()
-                            .enumerate()
-                            .take(current)
-                            .rev()
-                            .find_map(|(i, item)| {
-                                if !matches!(item, MenuItem::Separator(_)) {
-                                    Some(i)
-                                } else {
-                                    None
-                                }
-                            });
-                        submenu.focused_item = prev.or(submenu.focused_item);
-                    }
+                if let Some(current) = submenu.focused_item
+                    && current > 0
+                {
+                    let prev = submenu
+                        .items
+                        .iter()
+                        .enumerate()
+                        .take(current)
+                        .rev()
+                        .find_map(|(i, item)| {
+                            if !matches!(item, MenuItem::Separator(_)) {
+                                Some(i)
+                            } else {
+                                None
+                            }
+                        });
+                    submenu.focused_item = prev.or(submenu.focused_item);
                 }
             }
         }
@@ -170,11 +169,11 @@ impl MenuBar {
     fn handle_menu_hotkey(&mut self, hotkey: char) -> MenuEventResult {
         // Check for menu hotkeys (case insensitive)
         for (index, menu) in self.menus.iter().enumerate() {
-            if let Some(menu_hotkey) = menu.hotkey {
-                if menu_hotkey.to_ascii_lowercase() == hotkey.to_ascii_lowercase() {
-                    self.open_menu(index);
-                    return MenuEventResult::MenuOpened { menu_index: index };
-                }
+            if let Some(menu_hotkey) = menu.hotkey
+                && menu_hotkey.eq_ignore_ascii_case(&hotkey)
+            {
+                self.open_menu(index);
+                return MenuEventResult::MenuOpened { menu_index: index };
             }
         }
         MenuEventResult::NotHandled
@@ -182,14 +181,14 @@ impl MenuBar {
 
     fn handle_left_arrow(&mut self) -> MenuEventResult {
         // Check if we're in a submenu and should close it
-        if let Some(submenu) = self.get_focused_submenu_mut() {
-            if submenu.is_open {
-                submenu.is_open = false;
-                submenu.focused_item = None;
-                return MenuEventResult::SubmenuClosed {
-                    submenu_label: submenu.label.clone(),
-                };
-            }
+        if let Some(submenu) = self.get_focused_submenu_mut()
+            && submenu.is_open
+        {
+            submenu.is_open = false;
+            submenu.focused_item = None;
+            return MenuEventResult::SubmenuClosed {
+                submenu_label: submenu.label.clone(),
+            };
         }
 
         // Move to previous menu if we have an open menu
@@ -203,19 +202,19 @@ impl MenuBar {
 
     fn handle_right_arrow(&mut self) -> MenuEventResult {
         // Check if current focused item is a submenu
-        if let Some(submenu) = self.get_focused_submenu_mut() {
-            if !submenu.is_open {
-                // Open the submenu
-                submenu.is_open = true;
-                submenu.focused_item = submenu
-                    .items
-                    .iter()
-                    .position(|item| !matches!(item, MenuItem::Separator(_)));
+        if let Some(submenu) = self.get_focused_submenu_mut()
+            && !submenu.is_open
+        {
+            // Open the submenu
+            submenu.is_open = true;
+            submenu.focused_item = submenu
+                .items
+                .iter()
+                .position(|item| !matches!(item, MenuItem::Separator(_)));
 
-                return MenuEventResult::SubmenuOpened {
-                    submenu_label: submenu.label.clone(),
-                };
-            }
+            return MenuEventResult::SubmenuOpened {
+                submenu_label: submenu.label.clone(),
+            };
         }
 
         // Move to next menu if we have an open menu
@@ -357,11 +356,11 @@ impl MenuBar {
         } else {
             // Check for menu hotkeys (case insensitive)
             for (index, menu) in self.menus.iter().enumerate() {
-                if let Some(menu_hotkey) = menu.hotkey {
-                    if menu_hotkey.to_ascii_lowercase() == hotkey.to_ascii_lowercase() {
-                        self.open_menu(index);
-                        return MenuEventResult::MenuOpened { menu_index: index };
-                    }
+                if let Some(menu_hotkey) = menu.hotkey
+                    && menu_hotkey.eq_ignore_ascii_case(&hotkey)
+                {
+                    self.open_menu(index);
+                    return MenuEventResult::MenuOpened { menu_index: index };
                 }
             }
             MenuEventResult::NotHandled
@@ -373,7 +372,7 @@ impl MenuBar {
 fn find_item_by_hotkey(menu: &super::Menu, hotkey: char) -> Option<usize> {
     menu.items.iter().position(|item| {
         if let Some(item_hotkey) = item.hotkey() {
-            item_hotkey.to_ascii_lowercase() == hotkey.to_ascii_lowercase()
+            item_hotkey.eq_ignore_ascii_case(&hotkey)
         } else {
             false
         }

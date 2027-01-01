@@ -322,12 +322,16 @@ impl SubMenuItem {
     /// # Example
     ///
     /// ```rust
-    /// use tui_vision::menus::{SubMenuItem, MenuItem};
+    /// use tui_vision::menus::{MenuItem, SubMenuItem};
     ///
-    /// let submenu = SubMenuItem::with_items("Find", Some('F'), vec![
-    ///     MenuItem::new_action("Find", "edit.find"),
-    ///     MenuItem::new_action("Find Next", "edit.find_next"),
-    /// ]);
+    /// let submenu = SubMenuItem::with_items(
+    ///     "Find",
+    ///     Some('F'),
+    ///     vec![
+    ///         MenuItem::new_action("Find", "edit.find"),
+    ///         MenuItem::new_action("Find Next", "edit.find_next"),
+    ///     ],
+    /// );
     /// ```
     pub fn with_items<S: Into<String>>(
         label: S,

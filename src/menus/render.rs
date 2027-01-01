@@ -1,10 +1,9 @@
-use ratatui_core::{
-    buffer::Buffer,
-    layout::Rect,
-    style::{Modifier, Style},
-    widgets::{StatefulWidget, Widget},
-};
-use ratatui_widgets::{block::Block, clear::Clear};
+use ratatui_core::buffer::Buffer;
+use ratatui_core::layout::Rect;
+use ratatui_core::style::{Modifier, Style};
+use ratatui_core::widgets::{StatefulWidget, Widget};
+use ratatui_widgets::block::Block;
+use ratatui_widgets::clear::Clear;
 
 use super::{Menu, MenuBar, MenuItem};
 
@@ -22,11 +21,11 @@ impl Widget for MenuBar {
 impl Widget for &MenuBar {
     fn render(self, area: Rect, buf: &mut Buffer) {
         // First render the dropdown if a menu is open (before the menu bar)
-        if let Some(menu_index) = self.opened_menu {
-            if let Some(menu) = self.menus.get(menu_index) {
-                let dropdown_area = self.calculate_dropdown_area(area, menu_index);
-                self.render_dropdown(menu, dropdown_area, buf);
-            }
+        if let Some(menu_index) = self.opened_menu
+            && let Some(menu) = self.menus.get(menu_index)
+        {
+            let dropdown_area = self.calculate_dropdown_area(area, menu_index);
+            self.render_dropdown(menu, dropdown_area, buf);
         }
 
         // Then render the menu bar on top
@@ -72,7 +71,7 @@ impl MenuBar {
             };
 
             // Render menu title with padding
-            let menu_text = format!(" {menu_title} ", menu_title = &menu.title);
+            let menu_text = format!(" {menu_title} ", menu_title = menu.title);
             if x_offset + menu_text.len() as u16 <= area.x + area.width {
                 buf.set_string(x_offset, area.y, &menu_text, menu_style);
                 x_offset += menu_text.len() as u16;
@@ -95,7 +94,7 @@ impl MenuBar {
             if index == menu_index {
                 break;
             }
-            x_offset += format!(" {menu_title} ", menu_title = &menu.title).len() as u16 + 1;
+            x_offset += format!(" {menu_title} ", menu_title = menu.title).len() as u16 + 1;
         }
 
         let menu = &self.menus[menu_index];
@@ -211,12 +210,12 @@ impl MenuBar {
                 self.render_menu_item(item, content_area.x, y, content_area.width, is_focused, buf);
 
                 // If this is an open submenu, render its dropdown
-                if let MenuItem::SubMenu(submenu) = item {
-                    if submenu.is_open {
-                        let submenu_area =
-                            self.calculate_submenu_area(area, content_area.x, y, submenu);
-                        self.render_submenu_dropdown(submenu, submenu_area, buf);
-                    }
+                if let MenuItem::SubMenu(submenu) = item
+                    && submenu.is_open
+                {
+                    let submenu_area =
+                        self.calculate_submenu_area(area, content_area.x, y, submenu);
+                    self.render_submenu_dropdown(submenu, submenu_area, buf);
                 }
             }
         }
@@ -436,11 +435,12 @@ impl StatefulWidget for MenuBar {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::{item, menu, menu_bar};
     use ratatui::style::{Color, Style};
     use ratatui_core::buffer::Buffer;
     use ratatui_core::layout::Rect;
+
+    use super::*;
+    use crate::{item, menu, menu_bar};
 
     #[test]
     fn empty_menu_bar_rendering() {

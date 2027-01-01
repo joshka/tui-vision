@@ -41,15 +41,23 @@ impl MenuBar {
     /// use tui_vision::menus::{MenuBar, MenuItem};
     ///
     /// let menu_bar = MenuBar::from_menus([
-    ///     ("File", Some('F'), vec![
-    ///         MenuItem::new_action("New", "file.new"),
-    ///         MenuItem::separator(),
-    ///         MenuItem::new_action("Exit", "file.exit"),
-    ///     ]),
-    ///     ("Edit", Some('E'), vec![
-    ///         MenuItem::new_action("Undo", "edit.undo"),
-    ///         MenuItem::new_action("Redo", "edit.redo"),
-    ///     ]),
+    ///     (
+    ///         "File",
+    ///         Some('F'),
+    ///         vec![
+    ///             MenuItem::new_action("New", "file.new"),
+    ///             MenuItem::separator(),
+    ///             MenuItem::new_action("Exit", "file.exit"),
+    ///         ],
+    ///     ),
+    ///     (
+    ///         "Edit",
+    ///         Some('E'),
+    ///         vec![
+    ///             MenuItem::new_action("Undo", "edit.undo"),
+    ///             MenuItem::new_action("Redo", "edit.redo"),
+    ///         ],
+    ///     ),
     /// ]);
     /// ```
     pub fn from_menus<I, S>(menus: I) -> Self
@@ -73,7 +81,7 @@ impl MenuBar {
     /// # Example
     ///
     /// ```rust
-    /// use tui_vision::menus::{MenuBar, Menu};
+    /// use tui_vision::menus::{Menu, MenuBar};
     ///
     /// let menu_bar = MenuBar::with_menus(vec![
     ///     Menu::new("File").hotkey('F'),
@@ -144,7 +152,9 @@ mod tests {
 
     #[test]
     fn theme_switching_affects_rendering() {
-        use ratatui_core::{buffer::Buffer, layout::Rect, widgets::Widget};
+        use ratatui_core::buffer::Buffer;
+        use ratatui_core::layout::Rect;
+        use ratatui_core::widgets::Widget;
 
         let mut menu_bar = MenuBar::new();
         let area = Rect::new(0, 0, 20, 1);

@@ -4,11 +4,9 @@
 /// using the tui-vision library. It includes comprehensive keyboard navigation.
 use color_eyre::Result;
 use crossterm::event::{self, Event, KeyCode, KeyEventKind};
-use ratatui::{
-    layout::{Constraint, Layout},
-    style::Style,
-    widgets::{Block, Borders, Paragraph},
-};
+use ratatui::layout::{Constraint, Layout};
+use ratatui::style::Style;
+use ratatui::widgets::{Block, Paragraph};
 use tui_vision::menus::{MenuBar, MenuEventResult, MenuTheme};
 use tui_vision::{item, menu, menu_bar};
 
@@ -56,82 +54,82 @@ fn run(terminal: &mut ratatui::DefaultTerminal) -> Result<()> {
         })?;
 
         // Handle input
-        if let Event::Key(key) = event::read()? {
-            if key.kind == KeyEventKind::Press {
-                match key.code {
-                    KeyCode::Char('q') => break,
-                    _ => {
-                        // Handle menu events using the library's event handling
-                        let result = menu_bar.handle_key_event(key);
-                        status_message = match result {
-                            MenuEventResult::NotHandled => status_message,
-                            MenuEventResult::Handled => "Event handled".to_string(),
-                            MenuEventResult::MenuOpened { menu_index } => {
-                                let menu_name = menu_bar
-                                    .menus
-                                    .get(menu_index)
-                                    .map(|m| m.title.as_str())
-                                    .unwrap_or("Unknown");
-                                format!("{menu_name} menu opened")
-                            }
-                            MenuEventResult::MenuClosed => "Menu closed".to_string(),
-                            MenuEventResult::NavigationChanged => {
-                                if let Some(menu) = menu_bar.opened_menu() {
-                                    if let Some(item) = menu.get_focused_item() {
-                                        if let Some(label) = item.label() {
-                                            format!("Focused: {label}")
-                                        } else {
-                                            "Navigation changed".to_string()
-                                        }
+        if let Event::Key(key) = event::read()?
+            && key.kind == KeyEventKind::Press
+        {
+            match key.code {
+                KeyCode::Char('q') => break,
+                _ => {
+                    // Handle menu events using the library's event handling
+                    let result = menu_bar.handle_key_event(key);
+                    status_message = match result {
+                        MenuEventResult::NotHandled => status_message,
+                        MenuEventResult::Handled => "Event handled".to_string(),
+                        MenuEventResult::MenuOpened { menu_index } => {
+                            let menu_name = menu_bar
+                                .menus
+                                .get(menu_index)
+                                .map(|m| m.title.as_str())
+                                .unwrap_or("Unknown");
+                            format!("{menu_name} menu opened")
+                        }
+                        MenuEventResult::MenuClosed => "Menu closed".to_string(),
+                        MenuEventResult::NavigationChanged => {
+                            if let Some(menu) = menu_bar.opened_menu() {
+                                if let Some(item) = menu.get_focused_item() {
+                                    if let Some(label) = item.label() {
+                                        format!("Focused: {label}")
                                     } else {
-                                        format!("Menu: {}", menu.title)
+                                        "Navigation changed".to_string()
                                     }
                                 } else {
-                                    "Navigation changed".to_string()
+                                    format!("Menu: {}", menu.title)
                                 }
+                            } else {
+                                "Navigation changed".to_string()
                             }
-                            MenuEventResult::ItemSelected { command } => {
-                                // Handle theme switching
-                                match command.as_str() {
-                                    "view.theme.classic" => {
-                                        menu_bar.set_theme(MenuTheme::classic());
-                                        theme = Theme {
-                                            body: Style::new().on_black(),
-                                        };
-                                        "Theme changed to Classic".to_string()
-                                    }
-                                    "view.theme.dark" => {
-                                        menu_bar.set_theme(MenuTheme::dark());
-                                        theme = Theme {
-                                            body: Style::new().on_black(),
-                                        };
-                                        "Theme changed to Dark".to_string()
-                                    }
-                                    "view.theme.light" => {
-                                        menu_bar.set_theme(MenuTheme::light());
-                                        theme = Theme {
-                                            body: Style::new().black().on_gray(),
-                                        };
-                                        "Theme changed to Light".to_string()
-                                    }
-                                    "view.theme.terminal" => {
-                                        menu_bar.set_theme(MenuTheme::terminal());
-                                        theme = Theme {
-                                            body: Style::new().green().on_black(),
-                                        };
-                                        "Theme changed to Terminal".to_string()
-                                    }
-                                    _ => format!("Selected: {command}"),
+                        }
+                        MenuEventResult::ItemSelected { command } => {
+                            // Handle theme switching
+                            match command.as_str() {
+                                "view.theme.classic" => {
+                                    menu_bar.set_theme(MenuTheme::classic());
+                                    theme = Theme {
+                                        body: Style::new().on_black(),
+                                    };
+                                    "Theme changed to Classic".to_string()
                                 }
+                                "view.theme.dark" => {
+                                    menu_bar.set_theme(MenuTheme::dark());
+                                    theme = Theme {
+                                        body: Style::new().on_black(),
+                                    };
+                                    "Theme changed to Dark".to_string()
+                                }
+                                "view.theme.light" => {
+                                    menu_bar.set_theme(MenuTheme::light());
+                                    theme = Theme {
+                                        body: Style::new().black().on_gray(),
+                                    };
+                                    "Theme changed to Light".to_string()
+                                }
+                                "view.theme.terminal" => {
+                                    menu_bar.set_theme(MenuTheme::terminal());
+                                    theme = Theme {
+                                        body: Style::new().green().on_black(),
+                                    };
+                                    "Theme changed to Terminal".to_string()
+                                }
+                                _ => format!("Selected: {command}"),
                             }
-                            MenuEventResult::SubmenuOpened { submenu_label } => {
-                                format!("Opened submenu: {submenu_label}")
-                            }
-                            MenuEventResult::SubmenuClosed { submenu_label } => {
-                                format!("Closed submenu: {submenu_label}")
-                            }
-                        };
-                    }
+                        }
+                        MenuEventResult::SubmenuOpened { submenu_label } => {
+                            format!("Opened submenu: {submenu_label}")
+                        }
+                        MenuEventResult::SubmenuClosed { submenu_label } => {
+                            format!("Closed submenu: {submenu_label}")
+                        }
+                    };
                 }
             }
         }

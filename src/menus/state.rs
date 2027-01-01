@@ -21,11 +21,11 @@ impl MenuBar {
     pub fn open_menu(&mut self, index: usize) {
         if index < self.menus.len() {
             // Close the previously opened menu
-            if let Some(current_index) = self.opened_menu {
-                if let Some(menu) = self.menus.get_mut(current_index) {
-                    menu.focused_item = None;
-                    menu.close_all_submenus();
-                }
+            if let Some(current_index) = self.opened_menu
+                && let Some(menu) = self.menus.get_mut(current_index)
+            {
+                menu.focused_item = None;
+                menu.close_all_submenus();
             }
 
             // Open the new menu
@@ -39,11 +39,11 @@ impl MenuBar {
 
     /// Close the currently opened menu.
     pub fn close_menu(&mut self) {
-        if let Some(index) = self.opened_menu {
-            if let Some(menu) = self.menus.get_mut(index) {
-                menu.focused_item = None;
-                menu.close_all_submenus();
-            }
+        if let Some(index) = self.opened_menu
+            && let Some(menu) = self.menus.get_mut(index)
+        {
+            menu.focused_item = None;
+            menu.close_all_submenus();
         }
         self.opened_menu = None;
     }

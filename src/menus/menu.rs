@@ -1,7 +1,5 @@
-use crate::{
-    command::Command,
-    menus::{ActionItem, MenuItem, SeparatorItem, SubMenuItem},
-};
+use crate::command::Command;
+use crate::menus::{ActionItem, MenuItem, SeparatorItem, SubMenuItem};
 
 /// A menu containing a title and a collection of menu items.
 ///
@@ -56,10 +54,14 @@ impl Menu {
     /// ```rust
     /// use tui_vision::menus::{Menu, MenuItem};
     ///
-    /// let menu = Menu::with_items("File", Some('F'), vec![
-    ///     MenuItem::new_action("New", "file.new"),
-    ///     MenuItem::separator(),
-    /// ]);
+    /// let menu = Menu::with_items(
+    ///     "File",
+    ///     Some('F'),
+    ///     vec![
+    ///         MenuItem::new_action("New", "file.new"),
+    ///         MenuItem::separator(),
+    ///     ],
+    /// );
     /// ```
     pub fn with_items<S: Into<String>>(
         title: S,

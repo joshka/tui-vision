@@ -509,7 +509,8 @@ mod tests {
         // Open the View menu
         menu_bar.open_menu(0);
 
-        // The submenu should be focused by default, press Enter to open it
+        // Opening a menu focuses nothing, so move to the submenu, then press Enter to open it
+        menu_bar.handle_key_event(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE));
         let result = menu_bar.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
 
         // Debug: let's check what we actually got
